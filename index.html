@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora da mudança de escala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Bruna falando com o dono, simples e direta, sem promessa.
+   IDEA: a folha de fechamento que ela entrega: a conta feita à mão, com o resultado circulado.
+   PICTURE: o número grande de "quanto vender a mais", ao lado da curva margem x venda necessária.
+   COLOUR and TYPE: marca Bruna Tabelini: marfim, marinho, vinho; Instrument Serif + DM Sans.
+   LAYOUT: entradas numa coluna calma à esquerda, resultado fixo à direita; abaixo, custo real, curva, checagens, CTA vinho. */
+:root{color-scheme:light;
+--bg:#fffef6;--ink:#1c2b3f;--soft:#4a5566;--line:#d9d5c8;--field:#1c2b3f;--fieldink:#fffef6;--fieldsoft:#cfd2d6;--fieldline:#1c2b3f;
+--acc:#75112c;--panel:#1c2b3f;--pink:#f4ece6;--bar1:#1c2b3f;--bar2:#837a6b}
+.escuro{--bg:#1c2b3f;--ink:#fffef6;--soft:#cfd2d6;--line:#3a4b62;--field:#2a3c54;--fieldline:#3a4b62;
+--acc:#fffef6;--panel:#13202f;--pink:#2a3c54;--bar1:#fffef6;--bar2:#a8a49a}
+.band{background:var(--bg);color:var(--ink)}
+.tit{font-size:clamp(36px,5.4vw,60px);line-height:1.34;max-width:none}
+.tit span{padding:0 16px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tit .t1{background:#1c2b3f;color:#fffef6}
+.tit .t2{background:#75112c;color:#fffef6;font-style:italic}
+.in select option{background:#fffef6;color:#1c2b3f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.name{font-weight:700;font-size:13px;letter-spacing:.3em;text-align:center;margin:0 0 28px}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h1 em,h2 em{color:var(--acc)}
+.lede{color:var(--soft);max-width:62ch;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);margin-top:36px;align-items:start}
+form{display:grid;gap:26px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+legend{font-weight:700;font-size:17px;margin-bottom:6px}
+label{display:grid;gap:6px;font-size:15px}
+.hint{font-size:13px;color:var(--soft)}
+.in{display:flex;align-items:center;background:var(--field);border:1px solid var(--fieldline);border-radius:10px;min-height:48px;padding:0 14px}
+.in:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.in span{color:var(--fieldsoft);white-space:nowrap}
+.in input,.in select{flex:1;border:0;background:transparent;color:var(--fieldink);font:500 17px "DM Sans",sans-serif;padding:10px 8px;outline:0;width:100%}
+.in select{padding-inline:0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+details{border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+summary{cursor:pointer;font-weight:500;min-height:28px}
+details[open] summary{margin-bottom:12px}
+button{font:700 15px "DM Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.res{position:sticky;top:20px;background:var(--panel);color:#fffef6;border-radius:18px;padding:clamp(22px,3vw,36px)}
+.res .k{font-size:15px;color:#cfd2d6;margin:0}
+.big{font:400 clamp(46px,7vw,80px)/1 "Instrument Serif",serif;margin:10px 0 6px;white-space:nowrap}
+.res .s{font-size:16px;margin:0 0 22px;color:#fffef6}
+.res .s i{font-family:"Instrument Serif",serif;font-size:20px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid #3a4b62;padding-top:18px}
+.pair b{display:block;font:400 30px/1.1 "Instrument Serif",serif;white-space:nowrap}
+.pair small{color:#cfd2d6;font-size:13px}
+.res button{border-color:#fffef6;color:#fffef6;margin-top:22px;width:100%}
+.bars{display:grid;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;font-size:15px}
+.track{height:14px;background:var(--pink);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar1);border-radius:7px;transition:width .4s}
+.bar:nth-child(n+2) .track i{background:var(--bar2)}
+.bar b{text-align:right;white-space:nowrap;font-weight:500}
+.total{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;font-weight:700;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.checks{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.checks li{border-left:3px solid var(--acc);padding:4px 0 4px 16px}
+.checks strong{display:block;font-size:17px}
+.checks p{margin:4px 0 0;color:var(--soft)}
+.cta{background:#75112c;color:#fffef6}
+.cta h2 em{color:#fffef6}
+.cta p{max-width:60ch}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#fffef6;color:#75112c;font-weight:700;text-decoration:none;margin-top:8px}
+.foot{font-size:13px;color:var(--soft);max-width:80ch}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.wa{color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lead{display:grid;gap:14px;max-width:760px;margin:24px 0 8px}
+.lead input:not([type=checkbox]),.lead select{min-height:48px;border-radius:10px;border:0;background:#fffef6;color:#1c2b3f;font:500 17px "DM Sans",sans-serif;padding:10px 14px;width:100%}
+.lead .ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45}
+.lead .ok input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#1c2b3f}
+.lead button{background:#fffef6;color:#75112c;border-color:#fffef6;justify-self:start;min-height:48px;padding:0 24px}
+.lead button:disabled{opacity:.6;cursor:wait}
+.lmsg{font-size:14px;min-height:20px;margin:0}
+.gate{display:none;max-width:620px;margin-top:40px}
+.bloq .gate{display:block}
+.bloq #fold1 .grid,.bloq #fold1 .wrap>.note,.bloq section.band:not(#fold1):not(.cta){display:none}
+.gk{font-weight:700;font-size:17px;margin:0}
+.gt{font:400 30px/1.15 "Instrument Serif",serif;margin:6px 0 0}
+.gate .lead{margin:22px 0 0;gap:14px}
+.gate .lead input:not([type=checkbox]),.gate .lead select{background:#1c2b3f;color:#fffef6}
+.gate select option{background:#fffef6;color:#1c2b3f}
+.gate .lead .ok input{accent-color:#75112c}
+.gate .lead button{background:#75112c;color:#fffef6;border-color:#75112c}
+.lk{display:none;margin:0 0 14px;font-weight:700}
+.lk a{color:#fffef6}
+.bloq .lk{display:block}
+#toast,.toast{font-size:13px;color:#cfd2d6;min-height:20px;margin:8px 0 0;text-align:center}
+@media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 7em}.bar .track{grid-column:1/-1;order:3}}
+@media(max-width:860px){.bloq #resE{order:0}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<section class="band" id="fold1"><div class="wrap">
+<p class="name">BRUNA TABELINI</p>
+<h1 class="tit"><span class="t1">Quanto a mudança da escala vai custar</span><br><span class="t2">pra sua empresa?</span></h1>
+<p class="lede" style="margin-top:24px">Com a jornada menor, você precisa repor as horas pra manter o mesmo atendimento, e o custo da equipe sobe. Coloque aqui os números da sua empresa e eu te mostro quanto você vai precisar vender a mais pra continuar com o mesmo lucro.</p>
+<div class="gate">
+<p class="gt">Preencha seus dados e a ferramenta calcula para você.</p>
+<form id="lead" class="lead" novalidate>
+<div class="row">
+<label>Nome<input id="lNome" autocomplete="name"></label>
+<label>WhatsApp com DDD<input id="lTel" inputmode="tel" autocomplete="tel"></label>
+</div>
+<div class="row">
+<label>E-mail<input id="lMail" type="email" autocomplete="email"></label>
+<label>Faturamento médio por mês<select id="lFat">
+<option value="">Escolha</option>
+<option>Até R$ 50 mil</option>
+<option>De R$ 50 mil a R$ 100 mil</option>
+<option>De R$ 100 mil a R$ 300 mil</option>
+<option>De R$ 300 mil a R$ 1 milhão</option>
+<option>Acima de R$ 1 milhão</option>
+</select></label>
+</div>
+<input id="lHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<label class="ok"><input type="checkbox" id="lOk"><span>Autorizo a Bruna Tabelini a entrar em contato pelo WhatsApp e pelo e-mail informados. Posso pedir a exclusão dos meus dados a qualquer momento.</span></label>
+<button type="submit" id="lBtn">Liberar a calculadora</button>
+<p id="lMsg" class="lmsg" aria-live="polite"></p>
+</form>
+</div>
+
+<div class="grid">
+<form id="fe" novalidate>
+<fieldset>
+<legend>A sua equipe hoje</legend>
+<div class="row">
+<label>Funcionários com a jornada reduzida<div class="in"><input id="hN" inputmode="decimal" autocomplete="off"></div></label>
+<label>Salário bruto médio<div class="in"><span>R$</span><input id="hS" inputmode="decimal" autocomplete="off"></div></label>
+</div>
+<label>Benefícios por funcionário por mês
+<div class="in"><span>R$</span><input id="hB" inputmode="decimal" autocomplete="off"></div>
+<span class="hint">Vale-transporte, alimentação, plano de saúde.</span></label>
+<label>Regime tributário da empresa
+<div class="in"><select id="hreg">
+<option value="simples">Simples Nacional (anexos I, II, III ou V)</option>
+<option value="anexo4">Simples Nacional, anexo IV</option>
+<option value="lucro">Lucro Presumido ou Lucro Real</option>
+</select></div>
+<span class="hint">Define os encargos patronais. Confirme com o seu contador.</span></label>
+<div class="row">
+<label>Jornada de hoje<div class="in"><input id="eja" inputmode="decimal" autocomplete="off"><span>h por semana</span></div></label>
+<label>Nova jornada<div class="in"><input id="ejn" inputmode="decimal" autocomplete="off"><span>h por semana</span></div></label>
+</div>
+<span class="hint">A jornada máxima cai para 42 horas a partir de 16/12/2026 e para 40 horas a partir de 16/12/2027.</span>
+<label>Margem de contribuição
+<div class="in"><input id="emc" inputmode="decimal" autocomplete="off"><span>%</span></div>
+<span class="hint">O percentual que sobra de cada venda depois dos custos dela. <a class="wa" href="https://wa.me/5528999269223?text=Oi%2C%20Bruna!%20Usei%20a%20calculadora%20da%20escala%20e%20n%C3%A3o%20sei%20qual%20%C3%A9%20a%20minha%20margem%20de%20contribui%C3%A7%C3%A3o.%20Pode%20me%20ajudar%3F" target="_blank" rel="noopener">Não sabe a sua margem? Me chama no WhatsApp que eu te ajudo.</a></span></label>
+</fieldset>
+</form>
+<aside class="res" id="resE" aria-live="polite">
+<p class="k">Pra repor as horas e manter o mesmo lucro, a empresa precisa faturar a mais</p>
+<p class="big" id="eV">R$ 0</p>
+<p class="s" id="eS">por mês.</p>
+<div class="pair">
+<div><b id="eK">R$ 0</b><small>custo atual da equipe por mês</small></div>
+<div><b id="eC">R$ 0</b><small>de custo a mais por mês</small></div>
+<div><b id="eP">0%</b><small>de horas a repor</small></div>
+<div><b id="eA">R$ 0</b><small>de venda a mais por ano</small></div>
+</div>
+<p class="note" style="color:#cfd2d6;margin-top:18px">Essa é a conta de repor só as horas que faltam, pelo valor normal. Contratando ou pagando hora extra, o custo real muda: veja logo abaixo.</p>
+<button type="button" id="ecopiar">Copiar o resultado</button>
+<p id="etoast" class="toast"></p>
+</aside>
+</div>
+<p class="note">Os valores que já vêm preenchidos são o exemplo do vídeo. Troque pelos da sua empresa.</p>
+</div></section>
+
+<section class="band escuro"><div class="wrap">
+<h2>Contratar ou pagar <em>hora extra?</em></h2>
+<p class="lede" style="margin:0">Pra repor as horas, a empresa tem dois caminhos: contratar alguém ou pagar hora extra pra equipe que já tem. Aqui você compara os dois com a equipe que colocou lá em cima.</p>
+<div class="grid">
+<form id="fh" novalidate>
+<fieldset>
+<legend>Hora extra</legend>
+<label>Adicional de hora extra
+<div class="in"><input id="hAd" inputmode="decimal" autocomplete="off"><span>%</span></div>
+<span class="hint">A lei garante no mínimo 50%. A convenção do seu sindicato pode prever mais.</span></label>
+</fieldset>
+</form>
+<aside class="res" aria-live="polite">
+<p class="k">Nesses números, o caminho mais barato é</p>
+<p class="big" id="hV">Preencha</p>
+<p class="s" id="hS2"></p>
+<div class="pair">
+<div><b id="hCc">R$ 0</b><small id="hCcL">por mês pra contratar</small></div>
+<div><b id="hHc">R$ 0</b><small>por mês em hora extra</small></div>
+<div><b id="hCv">R$ 0</b><small>de venda a mais por mês, contratando</small></div>
+<div><b id="hHv">R$ 0</b><small>de venda a mais por mês, com hora extra</small></div>
+</div>
+<p class="note" id="hLim" style="color:#cfd2d6;margin-top:18px"></p>
+</aside>
+</div>
+<p class="note">Os valores que já vêm preenchidos são um exemplo. Troque pelos da sua empresa.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Vai contratar alguém? Veja quanto <em>uma vaga</em> custa de verdade.</h2>
+<p class="lede" style="margin:0">A conta de cima mostra o custo das horas a repor. Mas ninguém contrata só uma parte de uma pessoa: aqui entram o salário, os encargos e os benefícios de uma vaga inteira, e você vê quanto ela exige de faturamento todo mês só pra se pagar.</p>
+<div class="grid">
+<form id="f" novalidate>
+<fieldset>
+<legend>1. A contratação</legend>
+<label>Salário bruto mensal
+<div class="in"><span>R$</span><input id="sal" inputmode="decimal" autocomplete="off"></div></label>
+<label>Regime tributário da empresa
+<div class="in"><select id="reg">
+<option value="simples">Simples Nacional (anexos I, II, III ou V)</option>
+<option value="anexo4">Simples Nacional, anexo IV</option>
+<option value="lucro">Lucro Presumido ou Lucro Real</option>
+</select></div></label>
+<label>Encargos patronais sobre a folha
+<div class="in"><input id="enc" inputmode="decimal" autocomplete="off"><span>%</span></div>
+<span class="hint">Preenchido pelo regime como referência. Se o seu contador te passou outro número, troca aqui.</span></label>
+<label>Benefícios e outros custos mensais da vaga
+<div class="in"><span>R$</span><input id="ben" inputmode="decimal" autocomplete="off"></div>
+<span class="hint">O que a empresa paga além do salário: vale-transporte, alimentação, plano de saúde, sistemas, uniforme.</span></label>
+</fieldset>
+
+<fieldset>
+<legend>2. A sua margem de contribuição</legend>
+<label>Margem de contribuição
+<div class="in"><input id="mc" inputmode="decimal" autocomplete="off"><span>%</span></div>
+<span class="hint">É a mesma margem lá de cima. <a class="wa" href="https://wa.me/5528999269223?text=Oi%2C%20Bruna!%20Usei%20a%20calculadora%20da%20escala%20e%20n%C3%A3o%20sei%20qual%20%C3%A9%20a%20minha%20margem%20de%20contribui%C3%A7%C3%A3o.%20Pode%20me%20ajudar%3F" target="_blank" rel="noopener">Não sabe a sua margem? Me chama no WhatsApp que eu te ajudo.</a></span></label>
+</fieldset>
+
+<fieldset>
+<legend>3. A sua empresa hoje <span class="hint">(opcional)</span></legend>
+<div class="row">
+<label>Faturamento médio mensal<div class="in"><span>R$</span><input id="fat" inputmode="decimal" autocomplete="off"></div></label>
+<label>Gastos fixos mensais<div class="in"><span>R$</span><input id="gf" inputmode="decimal" autocomplete="off"></div></label>
+</div>
+<span class="hint">Com esses dois, a calculadora mostra se a empresa já dá lucro e como fica depois de contratar.</span>
+</fieldset>
+<button type="button" id="limpar" style="justify-self:start">Recomeçar com o exemplo</button>
+</form>
+
+<aside class="res" aria-live="polite">
+<p class="k">Pra pagar essa contratação, a empresa precisa faturar a mais</p>
+<p class="big" id="rPE">R$ 0</p>
+<p class="s" id="rS">por mês, só pra empatar.</p>
+<div class="pair">
+<div><b id="rC">R$ 0</b><small>custo real por mês</small></div>
+<div><b id="rX">0x</b><small>o salário, em custo total</small></div>
+<div><b id="rA">R$ 0</b><small>custo por ano</small></div>
+<div><b id="rM">0%</b><small>margem usada na conta</small></div>
+</div>
+<button type="button" id="copiar">Copiar o resultado</button>
+<p id="toast"></p>
+</aside>
+</div>
+<p class="note" id="ex">Os valores que já vêm preenchidos são um exemplo. Troque pelos da sua empresa.</p>
+</div></section>
+
+<section class="band escuro"><div class="wrap two">
+<div>
+<h2>O salário é só <em>uma parte</em> do custo.</h2>
+<p class="lede" style="margin:0 0 18px">Todo mês a empresa também guarda o 13º e as férias com o terço, recolhe FGTS e, dependendo do regime, paga INSS patronal.</p>
+<div class="bars" id="bars"></div>
+<div class="total" style="margin-top:14px"><span>Custo real por mês</span><span id="tot"></span></div>
+</div>
+<div>
+<h2>Quanto menor a margem, <em>mais pesa.</em></h2>
+<p class="lede" style="margin:0 0 10px">Mesmo custo, margens diferentes. O ponto marca a sua.</p>
+<div class="fig" id="fig"><svg id="sv" role="img" aria-label="Curva do faturamento necessário conforme a margem de contribuição"></svg></div>
+<p class="note">Na horizontal, a margem de contribuição. Na altura, o faturamento a mais que a contratação exige por mês.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Antes de contratar, olha <em>três coisas.</em></h2>
+<ul class="checks" id="checks" style="margin-top:18px;max-width:780px"></ul>
+</div></section>
+
+<section class="band cta" id="analise"><div class="wrap">
+<h2>Quer ver o impacto real da escala e de cada contratação <em>no seu lucro?</em></h2>
+<p>Na assessoria eu faço essa leitura todo mês com os números da sua empresa e te mostro o impacto de cada decisão antes de você tomar. Me chama no WhatsApp que eu olho o seu caso.</p>
+<a href="https://wa.me/5528999269223?text=Oi%2C%20Bruna!%20Usei%20a%20calculadora%20da%20escala%20e%20quero%20ajuda%20com%20o%20financeiro%20da%20minha%20empresa." target="_blank" rel="noopener">Falar comigo no WhatsApp</a>
+<p style="font-size:13px;margin-top:10px">@brunatabelini</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="foot">Os resultados são uma estimativa. Encargos mudam com o regime, a atividade e a convenção do sindicato: confirme os percentuais com o seu contador.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ENC={simples:0,anexo4:22,lucro:27.8};
+const EX={sal:5000,reg:'simples',enc:0,ben:0,mc:30,fat:'',gf:'',eja:44,ejn:40,emc:30,hN:10,hS:2000,hB:420,hAd:50,hreg:'simples'};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const num=s=>{s=String(s??'').trim().replace(/[^\d,.-]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const fmt=(v,d=0)=>isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:d}):'';
+const ids=['sal','enc','ben','mc','fat','gf','eja','ejn','emc','hN','hS','hB','hAd'];
+let st={};
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem('calc-contr'))}catch(e){}
+st=Object.assign({},EX,s||{});
+for(const k of ids)$(k).value=st[k]===''?'':fmt(+st[k],2);$('reg').value=st.reg;$('hreg').value=st.hreg}
+function save(){try{localStorage.setItem('calc-contr',JSON.stringify(st))}catch(e){}}
+function read(){for(const k of ids){const v=num($(k).value);st[k]=isFinite(v)?v:''}st.reg=$('reg').value;st.hreg=$('hreg').value}
+let last={},lastE={};
+function escala(){
+const K=(+st.hN||0)*((+st.hS||0)*(1+1/12+1/9)*(1.08+(ENC[st.hreg]||0)/100)+(+st.hB||0)),a=+st.eja||0,n=+st.ejn||0,m=(+st.emc||0)/100;
+const ok=K>0&&a>0&&n>0&&n<a&&m>0&&m<1;
+const p=ok?a/n-1:0,X=K*p,V=ok?X/m:NaN;
+lastE={K,a,n,m,p,X,V,ok};
+$('eV').textContent=ok?brl(V):'Preencha';
+$('eS').innerHTML=ok?'por mês. <i>Só pra continuar com o mesmo resultado.</i>':'o custo da equipe, as duas jornadas (a nova menor que a de hoje) e uma margem entre 1% e 99%.';
+$('eK').textContent=brl(K);$('eC').textContent=brl(X);$('eP').textContent=fmt(p*100,1)+'%';
+$('eA').textContent=ok?brl(V*12):'R$ 0';
+}
+function compara(){
+const a=+st.eja||0,n=+st.ejn||0,m=(+st.emc||0)/100,N=+st.hN||0,S=+st.hS||0,B=+st.hB||0,ad=(+st.hAd||0)/100,e=(ENC[st.hreg]||0)/100;
+const ok=a>0&&n>0&&n<a&&m>0&&m<1&&N>0&&S>0;
+if(!ok){$('hV').textContent='Preencha';$('hS2').textContent='as jornadas e a margem lá em cima, e a equipe aqui.';for(const k of['hCc','hHc','hCv','hHv'])$(k).textContent='R$ 0';$('hLim').textContent='';return}
+const F=(1+1/12+1/9)*(1.08+e),r=a-n,dia=r/5;
+const HE=N*S*r/n*(1+ad)*F;
+const pes=N*r/n,k=Math.max(1,Math.ceil(pes-1e-9)),CT=k*(S*F+B),d=Math.abs(HE-CT);
+$('hCc').textContent=brl(CT);$('hCcL').textContent=`por mês pra contratar ${k} pessoa${k>1?'s':''}`;
+$('hHc').textContent=brl(HE);$('hCv').textContent=brl(CT/m);$('hHv').textContent=brl(HE/m);
+if(dia>2){$('hV').textContent='Contratar';$('hS2').innerHTML='Só com hora extra não dá: <i>passaria do limite da lei.</i>'}
+else if(d<1){$('hV').textContent='Empate';$('hS2').textContent='Os dois caminhos custam o mesmo.'}
+else{$('hV').textContent=HE<CT?'Hora extra':'Contratar';$('hS2').innerHTML=`${brl(d)} a menos por mês. <i>São ${brl(d/m)} a menos de venda pra cobrir.</i>`}
+$('hLim').textContent=`A equipe deixa de cobrir ${fmt(N*r,1)} horas por semana, ${fmt(pes,2)} de uma jornada inteira. Em hora extra, são ${fmt(dia,2)} hora por dia por funcionário, `+(dia>2?'acima do limite de 2 horas extras por dia.':'dentro do limite de 2 horas extras por dia.');
+}
+function calc(){
+read();save();escala();compara();
+const S=+st.sal||0,e=(+st.enc||0)/100,B=+st.ben||0,m=(+st.mc||0)/100;
+const prov=S*(1/12+1/9),base=S+prov,fg=base*.08,inss=base*e,C=base+fg+inss+B;
+const ok=m>0&&m<1&&S>0;const PE=ok?C/m:NaN;
+last={S,prov,fg,inss,B,C,PE,m};
+$('rPE').textContent=ok?brl(PE):'Preencha';
+$('rS').innerHTML=ok?'por mês, só pra empatar. <i>Antes de dar qualquer lucro.</i>':'o salário e uma margem entre 1% e 99%.';
+$('rC').textContent=brl(C);$('rX').textContent=S?fmt(C/S,2)+'x':'0x';
+$('rA').textContent=brl(C*12);$('rM').textContent=fmt(m*100,1)+'%';
+const parts=[['Salário',S],['13º e férias + 1/3',prov],['FGTS',fg],['Encargos patronais',inss],['Benefícios e outros',B]];
+const mx=Math.max(...parts.map(p=>p[1]),1);
+$('bars').innerHTML=parts.map(([l,v])=>`<div class="bar"><span>${l}</span><div class="track"><i style="width:${v/mx*100}%"></i></div><b>${brl(v)}</b></div>`).join('');
+$('tot').textContent=brl(C);
+checks(ok);draw();
+$('ex').style.display=(S===EX.sal&&+st.mc===EX.mc&&!st.fat&&!st.gf)?'':'none';
+}
+function checks(ok){
+const {C,PE,m}=last,F=+st.fat,G=+st.gf;let two,three;
+const one=ok?`Essa vaga sobe o seu ponto de equilíbrio em ${brl(PE)} por mês. Esse é o mínimo de venda nova que ela precisa sustentar.`:'Preencha o salário e a margem pra ver.';
+if(F>0&&G>0&&ok){const L=F*m-G,PE0=G/m,PE1=PE0+PE,L1=L-C;
+const pe=`Ponto de equilíbrio: de ${brl(PE0)} para ${brl(PE1)}. Você fatura ${brl(F)}.`;
+if(L<=0)two=`Hoje a empresa já opera abaixo do ponto de equilíbrio, com prejuízo de ${brl(-L)} no mês. Contratar sem vender mais aumenta esse prejuízo para ${brl(-L1)}. ${pe}`;
+else if(L1<0)two=`Hoje sobra ${brl(L)} por mês. Se as vendas não subirem, essa contratação leva a empresa para um prejuízo de ${brl(-L1)} por mês. ${pe}`;
+else two=`Hoje sobra ${brl(L)} por mês. Se as vendas não subirem, o lucro cai para ${brl(L1)}, ${fmt(C/L*100)}% a menos. ${pe}`}
+else two='Preencha o faturamento e os gastos fixos (passo 3) pra ver se a empresa já dá lucro ou está operando no limite.';
+three=ok?`Essa pessoa precisa trazer, direta ou indiretamente, pelo menos ${brl(PE)} de venda nova por mês. Se for vendedor, essa é a meta mínima só pra se pagar. Se não vende, pergunte quanto de venda ou de tempo do dono o trabalho dela vai liberar.`:'';
+const L=[['Quanto essa contratação aumenta o ponto de equilíbrio',one],['Se a empresa já dá lucro ou está operando no limite',two],['Se essa pessoa tem potencial real de trazer esse retorno',three]];
+$('checks').innerHTML=L.map(([t,p])=>`<li><strong>${t}</strong><p>${p}</p></li>`).join('');
+}
+const sv=$('sv');
+function draw(){
+const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+const {C,m}=last;const p={l:W<520?8:16,r:16,t:24,b:34};
+const x0=.05,x1=.7,xs=v=>p.l+(v-x0)/(x1-x0)*(W-p.l-p.r);
+const ymax=C/x0||1,ys=v=>p.t+(1-v/ymax)*(H-p.t-p.b);
+let d='';for(let i=0;i<=60;i++){const v=x0+(x1-x0)*i/60;d+=(i?'L':'M')+xs(v).toFixed(1)+' '+ys(C/v).toFixed(1)}
+const cs=getComputedStyle($('fig')),ink=cs.color;
+const ticks=(W<520?[.1,.3,.5,.7]:[.1,.2,.3,.4,.5,.6,.7]).map(v=>`<text x="${xs(v)}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${Math.round(v*100)}%</text>`).join('');
+let dot='';if(C>0&&m>=x0&&m<=x1){const cx=xs(m),cy=ys(C/m),right=cx<W*.55;
+dot=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-p.b}" stroke="currentColor" stroke-dasharray="3 4" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text x="${cx+(right?14:-14)}" y="${Math.max(cy-26,18)}" text-anchor="${right?'start':'end'}" font-size="13" fill="currentColor" opacity=".8">Sua margem</text><text x="${cx+(right?14:-14)}" y="${Math.max(cy-8,36)}" text-anchor="${right?'start':'end'}" font-size="16" font-weight="700" fill="currentColor">${brl(C/m)}</text>`}
+sv.innerHTML=`<line x1="${p.l}" x2="${W-p.r}" y1="${H-p.b}" y2="${H-p.b}" stroke="currentColor" opacity=".3"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5"/>${ticks}${dot}`;
+sv.style.color=ink;
+}
+const ro=new ResizeObserver(draw);ro.observe($('fig'));
+$('emc').addEventListener('input',()=>{$('mc').value=$('emc').value});
+$('mc').addEventListener('input',()=>{$('emc').value=$('mc').value});
+$('hreg').addEventListener('change',()=>{$('reg').value=$('hreg').value;$('enc').value=fmt(ENC[$('hreg').value],1);calc()});
+$('fh').addEventListener('submit',e=>e.preventDefault());
+$('reg').addEventListener('change',()=>{$('enc').value=fmt(ENC[$('reg').value],1);calc()});
+for(const k of ids){$(k).addEventListener('input',calc);$(k).addEventListener('blur',()=>{const v=num($(k).value);$(k).value=isFinite(v)?fmt(v,2):''})}
+$('limpar').addEventListener('click',()=>{try{localStorage.removeItem('calc-contr')}catch(e){}load();calc()});
+$('copiar').addEventListener('click',async()=>{const {C,PE,S,m}=last;
+const t=`Calculadora de contratação\nSalário: ${brl(S)}\nCusto real por mês: ${brl(C)}\nMargem de contribuição: ${fmt(m*100,1)}%\nFaturamento a mais necessário: ${brl(PE)} por mês`;
+try{await navigator.clipboard.writeText(t);$('toast').textContent='Copiado. Agora é só colar no WhatsApp.'}catch(e){$('toast').textContent='Não consegui copiar daqui. Selecione os números e copie manualmente.'}});
+$('ecopiar').addEventListener('click',async()=>{const e=lastE;if(!e.ok)return;
+const t=`Mudança da escala\nCusto da equipe por mês: ${brl(e.K)}\nJornada: de ${fmt(e.a)}h para ${fmt(e.n)}h por semana\nCusto a mais por mês: ${brl(e.X)}\nMargem de contribuição: ${fmt(e.m*100,1)}%\nFaturamento a mais necessário: ${brl(e.V)} por mês (${brl(e.V*12)} por ano)`;
+try{await navigator.clipboard.writeText(t);$('etoast').textContent='Copiado. Agora é só colar no WhatsApp.'}catch(x){$('etoast').textContent='Não consegui copiar daqui. Selecione os números e copie manualmente.'}});
+// Endereco do Apps Script que grava na planilha e avisa por e-mail (ver ferramentas/automacoes/leads-calculadora)
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyPkwClSGvFsUc0WFcS-mb8vKjcvzUfWrxdjBC-SAoqGdJW2mhS8GnZRadzLYvnFIyd/exec';
+try{if(localStorage.getItem('calc-lead')!=='1')document.body.classList.add('bloq')}catch(z){document.body.classList.add('bloq')}
+$('lead').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('lMsg');
+if($('lHp').value)return;
+const nome=$('lNome').value.trim(),tel=$('lTel').value.trim(),mail=$('lMail').value.trim(),fx=$('lFat').value;
+if(!nome||tel.replace(/\D/g,'').length<10||!/^\S+@\S+\.\S+$/.test(mail)||!fx){msg.textContent='Preencha o nome, o WhatsApp com DDD, o e-mail e o faturamento.';return}
+if(!$('lOk').checked){msg.textContent='Marque a autorização de contato pra enviar.';return}
+const resultado='Preencheu antes da simulação';
+$('lBtn').disabled=true;msg.textContent='Enviando...';
+try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams({nome,whatsapp:tel,email:mail,faixa:fx,resultado,consentimento:'sim'})});
+try{localStorage.setItem('calc-lead','1')}catch(z){}msg.textContent='';document.body.classList.remove('bloq');draw()}
+catch(x){msg.textContent='Não consegui enviar agora. Tenta de novo em instantes.'}
+$('lBtn').disabled=false});
+$('fe').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('submit',e=>e.preventDefault());
+load();calc();
+}
+</script>
+</body>
+</html>
